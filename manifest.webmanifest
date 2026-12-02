@@ -1,0 +1,9 @@
+{
+  "name": "Control de Propinas",
+  "short_name": "Propinas",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#12231f",
+  "lang": "es"
+}

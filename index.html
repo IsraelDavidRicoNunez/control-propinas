@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12231f">
+  <title>Propinas | Restaurante</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CONTROL DE TURNO</p>
+      <h1>Propinas</h1>
+    </div>
+    <span id="connection" class="status">Conectando…</span>
+  </header>
+
+  <main>
+    <section id="setupNotice" class="notice hidden">
+      <h2>Falta configurar Supabase</h2>
+      <p>Abre <code>app.js</code> y agrega la URL y la clave pública (anon/publishable) de tu proyecto. Después sigue el archivo README.</p>
+    </section>
+
+    <section class="summary-card">
+      <p class="muted">Total acumulado</p>
+      <div id="grandTotal" class="grand-total">$0</div>
+      <div class="summary-bottom">
+        <span><strong id="billCount">0</strong> facturas</span>
+        <span id="weekLabel">Todos los registros</span>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="newBillBtn" class="primary-button">＋ Registrar factura</button>
+      <button id="distributionBtn" class="secondary-button">Repartir propinas</button>
+    </section>
+
+    <section class="section-heading">
+      <h2>Últimos registros</h2>
+      <button id="seeAllBtn" class="text-button">Ver historial</button>
+    </section>
+    <div id="recentList" class="bill-list">
+      <div class="empty-state">Todavía no hay facturas registradas.</div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="home">Inicio</button>
+    <button class="nav-item" data-view="history">Historial</button>
+    <button class="nav-item" data-view="distribution">Repartición</button>
+  </nav>
+
+  <dialog id="billDialog">
+    <form method="dialog" class="dialog-content" id="billForm">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">NUEVO REGISTRO</p><h2>Escanear factura</h2></div>
+        <button type="button" class="close-button" data-close="billDialog">×</button>
+      </div>
+      <label class="upload-box" for="photoInput">
+        <span class="camera-icon">▧</span>
+        <strong>Tomar foto o elegir imagen</strong>
+        <small>Procura que el texto esté enfocado y bien iluminado.</small>
+      </label>
+      <input id="photoInput" type="file" accept="image/*" capture="environment">
+      <img id="photoPreview" class="photo-preview hidden" alt="Vista previa de la factura">
+      <button type="button" id="readPhotoBtn" class="secondary-button full hidden">Leer factura</button>
+      <p id="ocrStatus" class="helper" aria-live="polite"></p>
+      <label for="tipAmount">Propina que realmente dejó el cliente (COP)</label>
+      <input id="tipAmount" class="amount-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej. 5000" required>
+      <p class="helper">Revisa el valor detectado y corrígelo si el cliente dejó una cantidad diferente.</p>
+      <button id="saveBillBtn" type="submit" class="primary-button full" disabled>Confirmar y guardar</button>
+    </form>
+  </dialog>
+
+  <dialog id="distributionDialog">
+    <form method="dialog" class="dialog-content" id="distributionForm">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">CIERRE DE TURNO</p><h2>Repartir propinas</h2></div>
+        <button type="button" class="close-button" data-close="distributionDialog">×</button>
+      </div>
+      <p class="muted">Total disponible</p>
+      <div id="distributionTotal" class="grand-total">$0</div>
+      <label for="workers">Número de trabajadores</label>
+      <input id="workers" class="amount-input" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 4">
+      <div id="distributionResult" class="distribution-result">Ingresa cuántas personas van a repartir.</div>
+      <p class="helper">El cálculo es informativo: no modifica ni borra los registros.</p>
+    </form>
+  </dialog>
+
+  <dialog id="historyDialog">
+    <div class="dialog-content">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">MOVIMIENTOS</p><h2>Historial</h2></div>
+        <button type="button" class="close-button" data-close="historyDialog">×</button>
+      </div>
+      <div id="historyList" class="bill-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="detailDialog">
+    <div class="dialog-content">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">DETALLE</p><h2>Factura registrada</h2></div>
+        <button type="button" class="close-button" data-close="detailDialog">×</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
